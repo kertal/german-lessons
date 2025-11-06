@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deutsche Verben - Übung 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .instruction {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .source {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+        }
+
+        .help-box {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .help-box h2 {
+            color: #2c3e50;
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-box p {
+            color: #34495e;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .help-box .examples {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .help-box .examples strong {
+            color: #3498db;
+        }
+
+        .help-box ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .help-box li {
+            color: #34495e;
+            margin: 6px 0;
+            font-size: 14px;
+        }
+
+        .text-container {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 10px;
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .word {
+            display: inline-block;
+            margin: 0 2px;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .word:hover {
+            background: #f0f0ff;
+        }
+
+        .word.selected {
+            background: #ffd93d;
+            font-weight: bold;
+        }
+
+        .word.correct {
+            background: #6bcf7f;
+            color: white;
+            font-weight: bold;
+        }
+
+        .word.incorrect {
+            background: #ff6b6b;
+            color: white;
+            font-weight: bold;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #checkBtn {
+            background: #667eea;
+            color: white;
+        }
+
+        #checkBtn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #resetBtn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        #resetBtn:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        #showAnswerBtn {
+            background: #764ba2;
+            color: white;
+        }
+
+        #showAnswerBtn:hover {
+            background: #6a3f91;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .result.partial {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .stats {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .text-container {
+                padding: 20px;
+                font-size: 15px;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>1. Markiere alle Verben im Text.</h1>
+        <p class="instruction">(Zu Übungszwecken sind alle Wörter kleingeschrieben.)</p>
+        <div class="source">
+            Quelle: Erste chinesische Lesestücke, dtv 2009, S. 79 f.
+        </div>
+
+        <div class="help-box">
+            <h2>💡 Was sind Verben?</h2>
+            <p>
+                <strong>Verben</strong> sind Wörter, die eine <strong>Handlung</strong>, einen <strong>Zustand</strong> oder einen <strong>Vorgang</strong> beschreiben.
+            </p>
+            
+            <div class="examples">
+                <strong>Beispiele:</strong><br>
+                • Handlung: <em>laufen, essen, schreiben, sprechen</em><br>
+                • Zustand: <em>sein, bleiben, liegen, stehen</em><br>
+                • Vorgang: <em>werden, wachsen, entstehen</em>
+            </div>
+
+            <p style="margin-top: 15px;"><strong>So erkennst du Verben:</strong></p>
+            <ul>
+                <li>Frage dich: "Was tut jemand/etwas?" oder "Was geschieht?"</li>
+                <li>Verben können konjugiert werden: ich <em>gehe</em>, du <em>gehst</em>, er <em>geht</em></li>
+                <li>Sie stehen oft nach dem Subjekt: "Der Mann <strong>hielt</strong> Affen"</li>
+                <li>Achte auf typische Verbformen: -en, -te, -t (Infinitiv und Konjugationen)</li>
+            </ul>
+        </div>
+
+        <div class="text-container" id="textContainer">
+            <span class="word">es</span>
+            <span class="word" data-verb="true">war</span>
+            <span class="word">einmal</span>
+            <span class="word">ein</span>
+            <span class="word">mann,</span>
+            <span class="word">der</span>
+            <span class="word">gern</span>
+            <span class="word">affen</span>
+            <span class="word" data-verb="true">hielt.</span>
+            <span class="word">zunächst</span>
+            <span class="word" data-verb="true">lebte</span>
+            <span class="word">er</span>
+            <span class="word">in</span>
+            <span class="word">wohlstand</span>
+            <span class="word">und</span>
+            <span class="word" data-verb="true">konnte</span>
+            <span class="word">oft</span>
+            <span class="word">übriggebliebene</span>
+            <span class="word">nahrungsmittel</span>
+            <span class="word">an</span>
+            <span class="word">die</span>
+            <span class="word">affen</span>
+            <span class="word" data-verb="true">verfüttern.</span>
+            <span class="word">später</span>
+            <span class="word" data-verb="true">verarmte</span>
+            <span class="word">er</span>
+            <span class="word">und</span>
+            <span class="word" data-verb="true">begann,</span>
+            <span class="word">das</span>
+            <span class="word">futter</span>
+            <span class="word">für</span>
+            <span class="word">die</span>
+            <span class="word">affen</span>
+            <span class="word">zu</span>
+            <span class="word" data-verb="true">reduzieren.</span>
+            <span class="word">er</span>
+            <span class="word" data-verb="true">sprach</span>
+            <span class="word">mit</span>
+            <span class="word">den</span>
+            <span class="word">affen</span>
+            <span class="word">darüber</span>
+            <span class="word">und</span>
+            <span class="word" data-verb="true">sagte:</span>
+            <span class="word">„in</span>
+            <span class="word">der</span>
+            <span class="word">früh</span>
+            <span class="word" data-verb="true">bekommt</span>
+            <span class="word">ihr</span>
+            <span class="word">drei</span>
+            <span class="word">eicheln,</span>
+            <span class="word">abends</span>
+            <span class="word">vier,</span>
+            <span class="word">in</span>
+            <span class="word">ordnung?"</span>
+            <span class="word">daraufhin</span>
+            <span class="word" data-verb="true">wurden</span>
+            <span class="word">die</span>
+            <span class="word">affen</span>
+            <span class="word">ungehalten.</span>
+            <span class="word">„<span class="word" data-verb="true">ist</span></span>
+            <span class="word">das</span>
+            <span class="word">nicht</span>
+            <span class="word">zu</span>
+            <span class="word">wenig?"</span>
+            <span class="word">als</span>
+            <span class="word">der</span>
+            <span class="word">affenzüchter</span>
+            <span class="word" data-verb="true">sah,</span>
+            <span class="word">dass</span>
+            <span class="word">die</span>
+            <span class="word">affen</span>
+            <span class="word">einer</span>
+            <span class="word">nach</span>
+            <span class="word">dem</span>
+            <span class="word">anderen</span>
+            <span class="word">zu</span>
+            <span class="word" data-verb="true">toben</span>
+            <span class="word" data-verb="true">begannen,</span>
+            <span class="word" data-verb="true">korrigierte</span>
+            <span class="word">er</span>
+            <span class="word">sich</span>
+            <span class="word">und</span>
+            <span class="word" data-verb="true">sagte:</span>
+            <span class="word">„in</span>
+            <span class="word">der</span>
+            <span class="word">früh</span>
+            <span class="word">vier</span>
+            <span class="word">und</span>
+            <span class="word">abends</span>
+            <span class="word">drei.</span>
+            <span class="word">damit</span>
+            <span class="word" data-verb="true">müsst</span>
+            <span class="word">ihr</span>
+            <span class="word">doch</span>
+            <span class="word">zufrieden</span>
+            <span class="word" data-verb="true">sein!</span>
+            <span class="word">"</span>
+            <span class="word">da</span>
+            <span class="word" data-verb="true">tanzten</span>
+            <span class="word">die</span>
+            <span class="word">affen</span>
+            <span class="word">vor</span>
+            <span class="word">freude.</span>
+        </div>
+
+        <div class="button-container">
+            <button id="checkBtn">Überprüfen</button>
+            <button id="showAnswerBtn">Lösung anzeigen</button>
+            <button id="resetBtn">Zurücksetzen</button>
+        </div>
+
+        <div class="result" id="result">
+            <div id="resultText"></div>
+            <div class="stats" id="stats"></div>
+        </div>
+    </div>
+
+    <script>
+        const words = document.querySelectorAll('.word');
+        const checkBtn = document.getElementById('checkBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const showAnswerBtn = document.getElementById('showAnswerBtn');
+        const result = document.getElementById('result');
+        const resultText = document.getElementById('resultText');
+        const stats = document.getElementById('stats');
+
+        let checked = false;
+
+        // Click handler for words
+        words.forEach(word => {
+            word.addEventListener('click', function() {
+                if (checked) return; // Don't allow changes after checking
+                
+                this.classList.toggle('selected');
+            });
+        });
+
+        // Check answer
+        checkBtn.addEventListener('click', function() {
+            if (checked) return;
+            
+            checked = true;
+            let correct = 0;
+            let incorrect = 0;
+            let missed = 0;
+            const totalVerbs = document.querySelectorAll('[data-verb="true"]').length;
+
+            words.forEach(word => {
+                const isVerb = word.getAttribute('data-verb') === 'true';
+                const isSelected = word.classList.contains('selected');
+
+                if (isSelected && isVerb) {
+                    word.classList.remove('selected');
+                    word.classList.add('correct');
+                    correct++;
+                } else if (isSelected && !isVerb) {
+                    word.classList.remove('selected');
+                    word.classList.add('incorrect');
+                    incorrect++;
+                } else if (!isSelected && isVerb) {
+                    missed++;
+                }
+            });
+
+            // Show results
+            result.classList.add('show');
+            result.classList.remove('success', 'partial', 'error');
+
+            if (correct === totalVerbs && incorrect === 0) {
+                result.classList.add('success');
+                resultText.textContent = '🎉 Perfekt! Alle Verben richtig erkannt!';
+                stats.textContent = `${correct} von ${totalVerbs} Verben korrekt markiert.`;
+            } else if (correct > 0 && incorrect === 0 && missed > 0) {
+                result.classList.add('partial');
+                resultText.textContent = '👍 Gut! Alle markierten Wörter sind Verben, aber einige fehlen noch.';
+                stats.textContent = `${correct} richtig, ${missed} übersehen, ${incorrect} falsch markiert.`;
+            } else if (correct > totalVerbs / 2) {
+                result.classList.add('partial');
+                resultText.textContent = '📝 Nicht schlecht, aber es gibt noch Verbesserungspotenzial.';
+                stats.textContent = `${correct} richtig, ${missed} übersehen, ${incorrect} falsch markiert.`;
+            } else {
+                result.classList.add('error');
+                resultText.textContent = '💪 Weiter üben! Verben beschreiben Handlungen, Zustände oder Vorgänge.';
+                stats.textContent = `${correct} richtig, ${missed} übersehen, ${incorrect} falsch markiert.`;
+            }
+
+            checkBtn.disabled = true;
+        });
+
+        // Show answer
+        showAnswerBtn.addEventListener('click', function() {
+            checked = true;
+            
+            words.forEach(word => {
+                const isVerb = word.getAttribute('data-verb') === 'true';
+                word.classList.remove('selected', 'correct', 'incorrect');
+                
+                if (isVerb) {
+                    word.classList.add('correct');
+                }
+            });
+
+            const totalVerbs = document.querySelectorAll('[data-verb="true"]').length;
+            result.classList.add('show');
+            result.classList.remove('success', 'partial', 'error');
+            result.classList.add('partial');
+            resultText.textContent = '📚 Hier ist die Lösung. Studiere die markierten Verben!';
+            stats.textContent = `Es gibt ${totalVerbs} Verben im Text.`;
+            
+            checkBtn.disabled = true;
+            showAnswerBtn.disabled = true;
+        });
+
+        // Reset
+        resetBtn.addEventListener('click', function() {
+            checked = false;
+            
+            words.forEach(word => {
+                word.classList.remove('selected', 'correct', 'incorrect');
+            });
+
+            result.classList.remove('show');
+            checkBtn.disabled = false;
+            showAnswerBtn.disabled = false;
+        });
+    </script>
+</body>
+</html>
+
