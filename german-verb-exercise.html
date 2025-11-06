@@ -111,6 +111,7 @@
 
         .word {
             cursor: pointer;
+            padding: 1px 2px;
             border-radius: 4px;
             transition: all 0.3s ease;
             user-select: none;
@@ -126,13 +127,13 @@
         }
 
         .word.correct {
-            background: #6bcf7f;
+            background: #6bcf7f !important;
             color: white;
             font-weight: bold;
         }
 
         .word.incorrect {
-            background: #ff6b6b;
+            background: #ff6b6b !important;
             color: white;
             font-weight: bold;
         }
@@ -415,20 +416,10 @@
 
         let checked = false;
 
-        // Click handler for words
-        words.forEach(word => {
-            word.addEventListener('click', function() {
-                if (checked) return; // Don't allow changes after checking
-                
-                this.classList.toggle('selected');
-            });
-        });
-
-        // Check answer
-        checkBtn.addEventListener('click', function() {
-            if (checked) return;
+        // Function to evaluate and update score
+        function evaluateScore() {
+            if (!checked) return;
             
-            checked = true;
             let correct = 0;
             let incorrect = 0;
             let missed = 0;
@@ -438,12 +429,13 @@
                 const isVerb = word.getAttribute('data-verb') === 'true';
                 const isSelected = word.classList.contains('selected');
 
+                // Remove previous correct/incorrect classes
+                word.classList.remove('correct', 'incorrect');
+
                 if (isSelected && isVerb) {
-                    word.classList.remove('selected');
                     word.classList.add('correct');
                     correct++;
                 } else if (isSelected && !isVerb) {
-                    word.classList.remove('selected');
                     word.classList.add('incorrect');
                     incorrect++;
                 } else if (!isSelected && isVerb) {
@@ -472,7 +464,27 @@
                 resultText.textContent = '💪 Weiter üben! Verben beschreiben Handlungen, Zustände oder Vorgänge.';
                 stats.textContent = `${correct} richtig, ${missed} übersehen, ${incorrect} falsch markiert.`;
             }
+        }
 
+        // Click handler for words
+        words.forEach(word => {
+            word.addEventListener('click', function() {
+                // Allow toggling selection even after checking
+                this.classList.toggle('selected');
+                
+                // If already checked, re-evaluate the score
+                if (checked) {
+                    evaluateScore();
+                }
+            });
+        });
+
+        // Check answer
+        checkBtn.addEventListener('click', function() {
+            if (checked) return;
+            
+            checked = true;
+            evaluateScore();
             checkBtn.disabled = true;
         });
 
